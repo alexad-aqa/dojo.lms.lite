@@ -4,6 +4,7 @@ import {
   login,
   register,
   logout,
+  deleteUser,
   sessionUser,
   SESSION_SECONDS,
   requireAdmin,
@@ -72,6 +73,10 @@ async function dispatch(request: Request, context: Context) {
           { status: p[1] === "sign-up" ? 201 : 200 },
         );
       }
+    }
+    if (p[0] === "users" && p.length === 2 && method === "DELETE") {
+      deleteUser(user, p[1]);
+      return Response.json({ ok: true });
     }
     if (p[0] === "admin" && p[1] === "courses" && method === "GET") {
       requireAdmin(user);

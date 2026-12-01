@@ -118,3 +118,9 @@ export function listUsers(user: User | null) {
     "SELECT id,name,email,role FROM users ORDER BY name LIMIT 500",
   );
 }
+export function deleteUser(user: User | null, userId: string) {
+  const admin = requireAdmin(user);
+  demand(admin.id !== userId, 409, "Ви не можете видалити власний обліковий запис");
+  const result = run("DELETE FROM users WHERE id=?", userId);
+  demand(result.changes > 0, 404, "Користувача не знайдено");
+}

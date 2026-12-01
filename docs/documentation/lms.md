@@ -51,6 +51,7 @@ JSON mutations мають `Content-Type: application/json` та `Origin: <APP_UR
 | POST | `/api/auth/sign-up` | `{name,email,password}`, автоматичний вхід |
 | POST | `/api/auth/sign-in` | `{email,password}` |
 | POST | `/api/auth/sign-out` | Відкликати сесію |
+| DELETE | `/api/users/:userId` | [Видалення користувача](#видалення-користувача) адміністратором |
 | GET | `/api/health` | `{status:"ok"}` — процес відповідає |
 | GET | `/api/courses?q=…` | Публічні курси |
 | GET | `/api/courses/:courseId` | Опис і назви published розділів |
@@ -77,6 +78,26 @@ Exercise: `title`, `kind: QUIZ|CODE`, `prompt`, `options:string[]`, `answer:numb
 (index від 0), `starter:string`, `tests:[{input:unknown[],expected:unknown}]`.
 PATCH у lite — збереження повної форми: пропущені необов’язкові поля отримують
 defaults, тому надсилайте всі поля, які потрібно зберегти.
+
+### Видалення користувача
+
+`DELETE /api/users/:userId` остаточно видаляє акаунт за його ідентифікатором разом з усіма сесіями, записами на курси, прогресом, спробами виконання вправ і зданими домашніми завданнями.
+
+Надішліть запит без тіла. У прикладі `APP_URL` — адреса LMS зі схемою та портом (наприклад, `http://localhost:3000`), `USER_ID` — ID користувача для видалення, а `admin.cookies` — файл cookie, збережений через `curl -c admin.cookies` під час входу адміністратора.
+
+```sh
+curl -i -X DELETE "$APP_URL/api/users/$USER_ID" \
+  -H "Origin: $APP_URL" \
+  -b admin.cookies
+```
+
+| HTTP-код | Результат |
+| --- | --- |
+| `200` | Акаунт видалено. Тіло відповіді — `{"ok":true}`. |
+| `401` | Сесія відсутня або недійсна. |
+| `403` | Користувач не має ролі адміністратора, або заголовок `Origin` відсутній чи не збігається з джерелом застосунку. |
+| `404` | Акаунт із таким ID відсутній, зокрема й після успішного видалення. |
+| `409` | Адміністратор намагається видалити власний акаунт. |
 
 ## Дані та перевірки
 

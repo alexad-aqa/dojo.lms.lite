@@ -5,6 +5,41 @@ import {
   createCourse,
   origin,
 } from "../support/helpers";
+import { randomUUID } from "node:crypto";
+
+test("an admin can delete another account and revoke its session", async ({
+  request,
+  playwright,
+}) => {
+  const headers = { Origin: origin };
+  const student = await playwright.request.newContext({ baseURL: origin });
+  try {
+    const signup = await student.post("/api/auth/sign-up", {
+      headers,
+      data: {
+        name: "Test Student",
+        email: `delete-${randomUUID()}@dojo.test`,
+        password: "Student-demo-2026!",
+      },
+    });
+    expect(signup.status()).toBe(201);
+    const path = "/api/users/" + (await signup.json()).user.id;
+    expect((await request.delete(path, { headers })).status()).toBe(401);
+    expect((await student.delete(path, { headers })).status()).toBe(403);
+
+    const admin = await apiLogin(request);
+    expect((await request.delete("/api/users/" + admin.id, { headers })).status()).toBe(409);
+    expect((await request.delete(path)).status()).toBe(403);
+    const deleted = await request.delete(path, { headers });
+    expect(deleted.status()).toBe(200);
+    expect(await deleted.json()).toEqual({ ok: true });
+    expect((await student.delete(path, { headers })).status()).toBe(401);
+    expect((await request.delete(path, { headers })).status()).toBe(404);
+  } finally {
+    await student.dispose();
+  }
+});
+
 test("authentication, CSRF, malformed JSON and removed integrations", async ({
   request,
 }) => {

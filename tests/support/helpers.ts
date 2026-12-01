@@ -28,6 +28,7 @@ export async function apiLogin(
     },
   });
   expect(response.status()).toBe(200);
+  return (await response.json()).user as { id: string };
 }
 export async function createCourse(
   request: APIRequestContext,
