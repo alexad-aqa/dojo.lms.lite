@@ -208,8 +208,13 @@ async function dispatch(request: Request, context: Context) {
           return Response.json({ ok: true });
         }
         if (p[4] === "homework" && p.length === 5 && method === "POST") {
-          submitHomework(user, courseId, chapterId, await jsonBody(request));
-          return Response.json({ ok: true });
+          const id = submitHomework(
+            user,
+            courseId,
+            chapterId,
+            await jsonBody(request),
+          );
+          return Response.json({ ok: true, id });
         }
         if (p[4] === "exercises") {
           if (p.length === 7 && p[6] === "attempt" && method === "POST")
