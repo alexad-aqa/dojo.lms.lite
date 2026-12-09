@@ -32,6 +32,11 @@ export function submitHomework(
     data.content,
     Date.now(),
   );
+  return one<{ id: string }>(
+    "SELECT id FROM submissions WHERE user_id=? AND chapter_id=?",
+    current.id,
+    chapterId,
+  )!.id;
 }
 export type Submission = {
   id: string;
