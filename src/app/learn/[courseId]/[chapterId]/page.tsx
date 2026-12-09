@@ -16,17 +16,20 @@ export default async function Page({
   const next = data.chapters[index + 1];
   return (
     <>
-      <Link href="/dashboard">← Моє навчання</Link>
-      <p className="eyebrow section">
+      <Link href="/dashboard" data-testid="learn-back-to-dashboard">
+        ← Моє навчання
+      </Link>
+      <p className="eyebrow section" data-testid="learn-course-title">
         {"// "}
         {data.course.title}
       </p>
       <div className="player">
-        <aside className="chapter-nav">
+        <aside className="chapter-nav" data-testid="learn-chapter-nav">
           <h2>Розділи</h2>
           {data.chapters.map((c, i) => (
             <Link
               key={c.id}
+              data-testid="learn-chapter-link"
               href={"/learn/" + courseId + "/" + c.id}
               aria-current={chapterId === c.id ? "page" : undefined}
             >
@@ -48,7 +51,7 @@ export default async function Page({
           ) : null}
         </aside>
         <article>
-          <h1>{data.chapter.title}</h1>
+          <h1 data-testid="learn-chapter-title">{data.chapter.title}</h1>
           <Lesson
             key={chapterId}
             chapter={data.chapter}
@@ -59,6 +62,7 @@ export default async function Page({
           <div className="section split">
             {index > 0 ? (
               <Link
+                data-testid="learn-prev-chapter"
                 href={"/learn/" + courseId + "/" + data.chapters[index - 1].id}
               >
                 ← Попередній розділ
@@ -67,11 +71,16 @@ export default async function Page({
               <span />
             )}
             {next ? (
-              <Link href={"/learn/" + courseId + "/" + next.id}>
+              <Link
+                data-testid="learn-next-chapter"
+                href={"/learn/" + courseId + "/" + next.id}
+              >
                 Наступний розділ →
               </Link>
             ) : (
-              <Link href="/dashboard">До результатів →</Link>
+              <Link href="/dashboard" data-testid="learn-to-results">
+                До результатів →
+              </Link>
             )}
           </div>
         </article>

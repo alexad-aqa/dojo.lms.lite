@@ -22,31 +22,46 @@ export default async function Layout({
           До вмісту
         </a>
         <header>
-          <nav aria-label="Головна навігація">
-            <Link href="/courses" className="brand">
+          <nav aria-label="Головна навігація" data-testid="nav-main">
+            <Link href="/courses" className="brand" data-testid="nav-home">
               dojo<span>.lms</span>
               <small>lite</small>
             </Link>
             <div className="nav-links">
-              <Link href="/courses">Курси</Link>
+              <Link href="/courses" data-testid="nav-courses">
+                Курси
+              </Link>
               {user ? (
                 <>
-                  <Link href="/dashboard">Моє навчання</Link>
+                  <Link href="/dashboard" data-testid="nav-my-learning">
+                    Моє навчання
+                  </Link>
                   {user.role === "ADMIN" ? (
-                    <Link href="/admin/courses">Керування курсами</Link>
+                    <Link href="/admin/courses" data-testid="nav-admin-courses">
+                      Керування курсами
+                    </Link>
                   ) : null}
-                  <span className="muted username">{user.name}</span>
+                  <span className="muted username" data-testid="nav-username">
+                    {user.name}
+                  </span>
                   <RemoteForm
                     url="/api/auth/sign-out"
                     label="Вийти"
                     redirect="/sign-in"
                     className="inline"
+                    testId="nav-sign-out"
                   />
                 </>
               ) : (
                 <>
-                  <Link href="/sign-in">Увійти</Link>
-                  <Link href="/sign-up" className="button">
+                  <Link href="/sign-in" data-testid="nav-sign-in">
+                    Увійти
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    className="button"
+                    data-testid="nav-sign-up"
+                  >
                     Зареєструватися
                   </Link>
                 </>

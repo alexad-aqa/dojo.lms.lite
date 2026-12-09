@@ -9,11 +9,13 @@ export function CourseForm({ course }: { course?: Course }) {
       label={course ? "Зберегти курс" : "Створити курс"}
       redirect={course ? undefined : "/admin/courses/:id"}
       booleanFields={["published"]}
+      testId="course-form-submit"
     >
       <label>
         Назва курсу
         <input
           name="title"
+          data-testid="course-form-title"
           required
           minLength={2}
           maxLength={180}
@@ -24,18 +26,25 @@ export function CourseForm({ course }: { course?: Course }) {
         Опис курсу (Markdown)
         <textarea
           name="description"
+          data-testid="course-form-description"
           maxLength={10000}
           defaultValue={course?.description}
         />
       </label>
       <label>
         Категорія
-        <input name="category" maxLength={80} defaultValue={course?.category} />
+        <input
+          name="category"
+          data-testid="course-form-category"
+          maxLength={80}
+          defaultValue={course?.category}
+        />
       </label>
       <label className="check">
         <input
           type="checkbox"
           name="published"
+          data-testid="course-form-published"
           defaultChecked={!!course?.published}
         />
         Опубліковано
@@ -64,11 +73,13 @@ export function ChapterForm({
         chapter ? undefined : "/admin/courses/" + courseId + "/chapters/:id"
       }
       booleanFields={["published"]}
+      testId="chapter-form-submit"
     >
       <label>
         Назва розділу
         <input
           name="title"
+          data-testid="chapter-form-title"
           required
           minLength={2}
           maxLength={180}
@@ -82,6 +93,7 @@ export function ChapterForm({
             <textarea
               className="code"
               name="notes"
+              data-testid="chapter-form-notes"
               maxLength={60000}
               defaultValue={chapter.notes}
             />
@@ -91,6 +103,7 @@ export function ChapterForm({
             <input
               type="url"
               name="video_url"
+              data-testid="chapter-form-video-url"
               defaultValue={chapter.video_url}
               placeholder="https://…"
             />
@@ -99,6 +112,7 @@ export function ChapterForm({
             Домашнє завдання (Markdown)
             <textarea
               name="homework"
+              data-testid="chapter-form-homework"
               maxLength={10000}
               defaultValue={chapter.homework}
             />
@@ -109,6 +123,7 @@ export function ChapterForm({
         <input
           type="checkbox"
           name="published"
+          data-testid="chapter-form-published"
           defaultChecked={!!chapter?.published}
         />
         Опубліковано
@@ -139,11 +154,13 @@ export function ExerciseForm({
       label={exercise ? "Зберегти вправу" : "Додати вправу"}
       jsonFields={["options", "tests"]}
       numberFields={["answer"]}
+      testId="exercise-form-submit"
     >
       <label>
         Назва вправи
         <input
           name="title"
+          data-testid="exercise-form-title"
           required
           minLength={2}
           maxLength={180}
@@ -152,15 +169,24 @@ export function ExerciseForm({
       </label>
       <label>
         Тип
-        <select name="kind" defaultValue={exercise?.kind || "QUIZ"}>
-          <option value="QUIZ">Тест</option>
-          <option value="CODE">JavaScript</option>
+        <select
+          name="kind"
+          defaultValue={exercise?.kind || "QUIZ"}
+          data-testid="exercise-form-kind"
+        >
+          <option value="QUIZ" data-testid="exercise-form-kind-option-quiz">
+            Тест
+          </option>
+          <option value="CODE" data-testid="exercise-form-kind-option-code">
+            JavaScript
+          </option>
         </select>
       </label>
       <label>
         Умова
         <textarea
           name="prompt"
+          data-testid="exercise-form-prompt"
           required
           maxLength={10000}
           defaultValue={exercise?.prompt}
@@ -171,6 +197,7 @@ export function ExerciseForm({
         <textarea
           className="code"
           name="options"
+          data-testid="exercise-form-options"
           defaultValue={
             exercise?.options || '["Перший варіант", "Другий варіант"]'
           }
@@ -181,6 +208,7 @@ export function ExerciseForm({
         <input
           type="number"
           name="answer"
+          data-testid="exercise-form-answer"
           min={0}
           max={7}
           defaultValue={exercise?.answer || 0}
@@ -191,6 +219,7 @@ export function ExerciseForm({
         <textarea
           className="code"
           name="starter"
+          data-testid="exercise-form-starter"
           maxLength={20000}
           defaultValue={
             exercise?.starter || "function solve(a, b) {\n  return a + b;\n}"
@@ -202,6 +231,7 @@ export function ExerciseForm({
         <textarea
           className="code"
           name="tests"
+          data-testid="exercise-form-tests"
           defaultValue={exercise?.tests || '[{"input": [2, 3], "expected": 5}]'}
         />
       </label>
@@ -223,7 +253,7 @@ export function OrderedList({
   chapterId?: string;
 }) {
   return (
-    <ol className="list">
+    <ol className="list" data-testid="ordered-list">
       {items.map((item, index) => {
         const move = (offset: number) => {
           const ids = items.map((i) => i.id);
@@ -231,7 +261,7 @@ export function OrderedList({
           return ids;
         };
         return (
-          <li key={item.id} className="split">
+          <li key={item.id} className="split" data-testid="ordered-list-item">
             <span>
               {index + 1}.{" "}
               {chapterId ? (
@@ -239,6 +269,7 @@ export function OrderedList({
               ) : (
                 <Link
                   href={"/admin/courses/" + courseId + "/chapters/" + item.id}
+                  data-testid="ordered-list-item-link"
                 >
                   {item.title}
                 </Link>
@@ -256,6 +287,7 @@ export function OrderedList({
                     "reorder"
                   }
                   values={{ ids: move(-1) }}
+                  testId="ordered-list-move-up"
                   label={"↑ " + item.title}
                 />
               ) : null}
@@ -270,6 +302,7 @@ export function OrderedList({
                     "reorder"
                   }
                   values={{ ids: move(1) }}
+                  testId="ordered-list-move-down"
                   label={"↓ " + item.title}
                 />
               ) : null}
@@ -290,10 +323,13 @@ export function AttachmentsEditor({
   return (
     <div className="stack">
       <UploadForm courseId={courseId} />
-      <ul className="list">
+      <ul className="list" data-testid="attachments-list">
         {files.map((f) => (
-          <li className="split" key={f.id}>
-            <a href={"/api/courses/" + courseId + "/attachments/" + f.id}>
+          <li className="split" key={f.id} data-testid="attachments-item">
+            <a
+              href={"/api/courses/" + courseId + "/attachments/" + f.id}
+              data-testid="attachments-link"
+            >
               {f.name}
             </a>
             <RemoteForm
@@ -301,6 +337,7 @@ export function AttachmentsEditor({
               url={"/api/courses/" + courseId + "/attachments/" + f.id}
               method="DELETE"
               label="Видалити файл"
+              testId="attachments-delete"
               confirm={"Видалити " + f.name + "?"}
             />
           </li>

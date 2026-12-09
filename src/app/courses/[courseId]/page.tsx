@@ -15,15 +15,17 @@ export default async function Page({
   );
   return (
     <>
-      <Link href="/courses">← Усі курси</Link>
+      <Link href="/courses" data-testid="course-back-to-courses">
+        ← Усі курси
+      </Link>
       <div className="section two-col">
         <section>
-          <p className="eyebrow">
+          <p className="eyebrow" data-testid="course-category">
             {"// "}
             {course.category || "курс"}
           </p>
-          <h1>{course.title}</h1>
-          <Markdown>{course.description}</Markdown>
+          <h1 data-testid="course-title">{course.title}</h1>
+          <Markdown testId="course-description">{course.description}</Markdown>
           <h2 className="section">Програма курсу</h2>
           <ol className="list">
             {chapters.map((c, i) => (
@@ -32,7 +34,10 @@ export default async function Page({
                   {String(i + 1).padStart(2, "0")} /{" "}
                 </span>
                 {enrolled ? (
-                  <Link href={"/learn/" + courseId + "/" + c.id}>
+                  <Link
+                    href={"/learn/" + courseId + "/" + c.id}
+                    data-testid="course-chapter-link"
+                  >
                     {c.title}
                   </Link>
                 ) : (
@@ -46,17 +51,24 @@ export default async function Page({
           ) : null}
         </section>
         <aside className="panel stack">
-          <span className="badge">Безкоштовний доступ</span>
+          <span className="badge" data-testid="course-access-badge">
+            Безкоштовний доступ
+          </span>
           <h2>Готові розпочати?</h2>
           <p className="muted">Конспекти, практика та збереження прогресу.</p>
           {!user ? (
-            <Link className="button" href="/sign-in">
+            <Link
+              className="button"
+              href="/sign-in"
+              data-testid="course-sign-in"
+            >
               Увійти для навчання
             </Link>
           ) : enrolled ? (
             chapters[0] ? (
               <Link
                 className="button"
+                data-testid="course-go-to-learning"
                 href={"/learn/" + courseId + "/" + chapters[0].id}
               >
                 Перейти до навчання
@@ -68,6 +80,7 @@ export default async function Page({
             <RemoteForm
               url={"/api/courses/" + courseId + "/enroll"}
               label="Записатися на курс"
+              testId="course-enroll"
             />
           )}
         </aside>

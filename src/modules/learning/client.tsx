@@ -39,6 +39,7 @@ export function Lesson({
             type="button"
             role="tab"
             id={"tab-" + key}
+            data-testid={"lesson-tab-" + key}
             aria-controls={"panel-" + key}
             aria-selected={tab === key}
             onClick={() => setTab(key)}
@@ -49,22 +50,30 @@ export function Lesson({
       </div>
       <section
         role="tabpanel"
+        data-testid="lesson-panel"
         id={"panel-" + tab}
         aria-labelledby={"tab-" + tab}
       >
         {tab === "notes" ? (
           <div className="stack">
-            <Markdown>{chapter.notes || "Конспект ще готується."}</Markdown>
+            <Markdown testId="lesson-notes">
+              {chapter.notes || "Конспект ще готується."}
+            </Markdown>
             <RemoteForm
               url={base + "/progress"}
               values={{ done: !read }}
+              testId="lesson-read-toggle"
               label={
                 read
                   ? "Скасувати позначку прочитання"
                   : "Позначити як прочитане"
               }
             />
-            {read ? <p className="success">✓ Конспект прочитано</p> : null}
+            {read ? (
+              <p className="success" data-testid="lesson-read-status">
+                ✓ Конспект прочитано
+              </p>
+            ) : null}
           </div>
         ) : null}
         {tab === "video" ? (
@@ -72,6 +81,7 @@ export function Lesson({
             {/\.(mp4|webm|ogg)(\?|$)/i.test(chapter.video_url) ? (
               <video
                 className="video"
+                data-testid="lesson-video"
                 controls
                 preload="none"
                 src={chapter.video_url}
@@ -81,6 +91,7 @@ export function Lesson({
             ) : null}
             <a
               href={chapter.video_url}
+              data-testid="lesson-video-link"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -90,22 +101,30 @@ export function Lesson({
         ) : null}
         {tab === "homework" ? (
           <div className="stack">
-            <Markdown>{chapter.homework}</Markdown>
+            <Markdown testId="lesson-homework">{chapter.homework}</Markdown>
             {submission ? (
-              <div className="panel">
-                <strong>{statusLabels[submission.status]}</strong>
-                {submission.feedback ? <p>{submission.feedback}</p> : null}
+              <div className="panel" data-testid="lesson-submission">
+                <strong data-testid="lesson-submission-status">
+                  {statusLabels[submission.status]}
+                </strong>
+                {submission.feedback ? (
+                  <p data-testid="lesson-submission-feedback">
+                    {submission.feedback}
+                  </p>
+                ) : null}
               </div>
             ) : null}
             {submission?.status !== "ACCEPTED" ? (
               <RemoteForm
                 url={base + "/homework"}
+                testId="lesson-homework-submit"
                 label={submission ? "Надіслати повторно" : "Надіслати роботу"}
               >
                 <label>
                   Відповідь або посилання
                   <textarea
                     name="content"
+                    data-testid="lesson-homework-input"
                     required
                     minLength={3}
                     maxLength={10000}
@@ -114,7 +133,9 @@ export function Lesson({
                 </label>
               </RemoteForm>
             ) : (
-              <p className="success">✓ Домашнє завдання зараховано</p>
+              <p className="success" data-testid="lesson-homework-accepted">
+                ✓ Домашнє завдання зараховано
+              </p>
             )}
           </div>
         ) : null}
@@ -173,12 +194,16 @@ function ExerciseCard({
     }
   }
   return (
-    <article className="panel">
+    <article className="panel" data-testid="exercise-card">
       <div className="split">
-        <h3>{e.title}</h3>
-        {e.passed ? <span className="success">✓ Виконано</span> : null}
+        <h3 data-testid="exercise-title">{e.title}</h3>
+        {e.passed ? (
+          <span className="success" data-testid="exercise-passed">
+            ✓ Виконано
+          </span>
+        ) : null}
       </div>
-      <Markdown>{e.prompt}</Markdown>
+      <Markdown testId="exercise-prompt">{e.prompt}</Markdown>
       {e.kind === "QUIZ" ? (
         <fieldset className="stack">
           <legend>Оберіть відповідь</legend>
@@ -186,6 +211,7 @@ function ExerciseCard({
             <label className="check" key={index}>
               <input
                 type="radio"
+                data-testid="exercise-option"
                 name={e.id}
                 value={index}
                 checked={answer === String(index)}
@@ -200,6 +226,7 @@ function ExerciseCard({
           JavaScript
           <textarea
             className="code"
+            data-testid="exercise-code"
             spellCheck={false}
             value={code}
             maxLength={20000}
@@ -209,6 +236,7 @@ function ExerciseCard({
       )}
       <button
         className="section"
+        data-testid="exercise-check"
         disabled={busy || (e.kind === "QUIZ" && answer === "")}
         onClick={check}
       >
@@ -219,12 +247,16 @@ function ExerciseCard({
             : "Запустити тести"}
       </button>
       {message ? (
-        <pre role="status" className="code-results">
+        <pre
+          role="status"
+          className="code-results"
+          data-testid="exercise-result"
+        >
           {message}
         </pre>
       ) : null}
       {error ? (
-        <p role="alert" className="error">
+        <p role="alert" className="error" data-testid="exercise-error">
           {error}
         </p>
       ) : null}
