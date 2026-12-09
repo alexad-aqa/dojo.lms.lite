@@ -24,52 +24,72 @@ export default async function Page({
   const submissions = courseSubmissions(user, courseId);
   return (
     <>
-      <Link href="/admin/courses">← Керування курсами</Link>
-      <h1 className="section">{course.title}</h1>
+      <Link href="/admin/courses" data-testid="admin-course-back">
+        ← Керування курсами
+      </Link>
+      <h1 className="section" data-testid="admin-course-title">
+        {course.title}
+      </h1>
       <div className="two-col">
         <section className="stack">
-          <section className="panel">
+          <section className="panel" data-testid="admin-course-settings">
             <h2>Налаштування курсу</h2>
             <CourseForm course={course} />
           </section>
-          <section className="panel">
+          <section className="panel" data-testid="admin-course-chapters">
             <h2>Розділи</h2>
             <OrderedList courseId={courseId} items={chapters} />
             <details className="section">
-              <summary>Новий розділ</summary>
+              <summary data-testid="admin-course-new-chapter-toggle">
+                Новий розділ
+              </summary>
               <ChapterForm courseId={courseId} />
             </details>
           </section>
-          <section className="panel">
+          <section className="panel" data-testid="admin-course-files">
             <h2>Матеріали курсу</h2>
             <AttachmentsEditor
               courseId={courseId}
               files={courseAttachments(user, courseId)}
             />
           </section>
-          <section className="panel">
+          <section className="panel" data-testid="admin-course-submissions">
             <h2>Домашні роботи</h2>
             {!submissions.length ? (
-              <p className="muted">Робіт на перевірку поки немає.</p>
+              <p className="muted" data-testid="admin-submissions-empty">
+                Робіт на перевірку поки немає.
+              </p>
             ) : (
               submissions.map((s) => (
-                <details className="section" key={s.id}>
-                  <summary>
+                <details
+                  className="section"
+                  key={s.id}
+                  data-testid="admin-submission"
+                >
+                  <summary data-testid="admin-submission-summary">
                     {s.name} · {s.chapter_title} · {statusLabels[s.status]}
                   </summary>
-                  <p className="muted">{s.email}</p>
-                  <pre className="prose" style={{ whiteSpace: "pre-wrap" }}>
+                  <p className="muted" data-testid="admin-submission-email">
+                    {s.email}
+                  </p>
+                  <pre
+                    className="prose"
+                    style={{ whiteSpace: "pre-wrap" }}
+                    data-testid="admin-submission-content"
+                  >
                     {s.content}
                   </pre>
                   <RemoteForm
                     url={"/api/courses/" + courseId + "/reviews/" + s.id}
                     method="PATCH"
                     label="Зберегти перевірку"
+                    testId="admin-review-submit"
                   >
                     <label>
                       Рішення
                       <select
                         name="status"
+                        data-testid="admin-review-status"
                         defaultValue={
                           s.status === "ACCEPTED" ? "ACCEPTED" : "REVISION"
                         }
@@ -82,6 +102,7 @@ export default async function Page({
                       Коментар
                       <textarea
                         name="feedback"
+                        data-testid="admin-review-feedback"
                         defaultValue={s.feedback}
                         maxLength={5000}
                       />
@@ -93,27 +114,38 @@ export default async function Page({
           </section>
         </section>
         <aside className="stack">
-          <section className="panel">
+          <section className="panel" data-testid="admin-course-students">
             <h2>Учасники ({students.length})</h2>
             <RemoteForm
               url={"/api/courses/" + courseId + "/students"}
               label="Додати учасника"
+              testId="admin-student-add"
             >
               <label>
                 Email студента
-                <input name="email" type="email" required />
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  data-testid="admin-student-add-email"
+                />
               </label>
             </RemoteForm>
-            <ul className="list section">
+            <ul className="list section" data-testid="admin-students-list">
               {students.map((s) => (
-                <li key={s.id}>
-                  <strong>{s.name}</strong>
-                  <p className="muted">{s.email}</p>
+                <li key={s.id} data-testid="admin-student-item">
+                  <strong data-testid="admin-student-item-name">
+                    {s.name}
+                  </strong>
+                  <p className="muted" data-testid="admin-student-item-email">
+                    {s.email}
+                  </p>
                   <RemoteForm
                     url={"/api/courses/" + courseId + "/students"}
                     method="DELETE"
                     values={{ email: s.email }}
                     label="Відкликати доступ"
+                    testId="admin-student-revoke"
                     confirm={"Відкликати доступ для " + s.email + "?"}
                   />
                 </li>
@@ -121,17 +153,25 @@ export default async function Page({
             </ul>
           </section>
           {course.published ? (
-            <Link className="button secondary" href={"/courses/" + courseId}>
+            <Link
+              className="button secondary"
+              href={"/courses/" + courseId}
+              data-testid="admin-course-view"
+            >
               Переглянути курс
             </Link>
           ) : null}
-          <section className="panel danger-zone">
+          <section
+            className="panel danger-zone"
+            data-testid="admin-course-danger-zone"
+          >
             <h2>Видалення курсу</h2>
             <p>Курс, розділи, файли та всі результати буде видалено.</p>
             <RemoteForm
               url={"/api/courses/" + courseId}
               method="DELETE"
               label="Видалити курс"
+              testId="admin-course-delete"
               confirm="Видалити курс і всі його дані?"
               redirect="/admin/courses"
             />

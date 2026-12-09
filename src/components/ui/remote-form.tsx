@@ -23,6 +23,7 @@ type Props = {
   booleanFields?: string[];
   confirm?: string;
   className?: string;
+  testId?: string;
 };
 export function RemoteForm({
   url,
@@ -36,6 +37,7 @@ export function RemoteForm({
   booleanFields = [],
   confirm: confirmation,
   className,
+  testId,
 }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -75,16 +77,16 @@ export function RemoteForm({
     <form onSubmit={submit} className={className || "stack"}>
       {children}
       {error ? (
-        <p role="alert" className="error">
+        <p role="alert" className="error" data-testid="form-error">
           {error}
         </p>
       ) : null}
       {message ? (
-        <p role="status" className="success">
+        <p role="status" className="success" data-testid="form-success">
           {message}
         </p>
       ) : null}
-      <button disabled={busy} type="submit">
+      <button disabled={busy} type="submit" data-testid={testId}>
         {busy ? "Зачекайте…" : label}
       </button>
     </form>
@@ -121,16 +123,19 @@ export function UploadForm({ courseId }: { courseId: string }) {
         <input
           type="file"
           name="file"
+          data-testid="attachments-file"
           required
           accept=".pdf,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.zip"
         />
       </label>
       {error ? (
-        <p role="alert" className="error">
+        <p role="alert" className="error" data-testid="attachments-error">
           {error}
         </p>
       ) : null}
-      <button disabled={busy}>Додати файл</button>
+      <button disabled={busy} data-testid="attachments-upload">
+        Додати файл
+      </button>
     </form>
   );
 }

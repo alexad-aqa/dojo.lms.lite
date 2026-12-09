@@ -9,14 +9,19 @@ export default async function Page({
   const courses = listCourses(query.q, query.category);
   return (
     <>
-      <p className="eyebrow">{"// навчальний простір"}</p>
-      <h1>Курси</h1>
-      <p className="muted">Обери курс і почни навчання у своєму темпі.</p>
-      <form className="filters">
+      <p className="eyebrow" data-testid="courses-eyebrow">
+        {"// навчальний простір"}
+      </p>
+      <h1 data-testid="courses-title">Курси</h1>
+      <p className="muted" data-testid="courses-subtitle">
+        Обери курс і почни навчання у своєму темпі.
+      </p>
+      <form className="filters" data-testid="courses-filters">
         <label>
           Пошук
           <input
             type="search"
+            data-testid="courses-search"
             name="q"
             defaultValue={query.q}
             placeholder="Назва або опис курсу"
@@ -24,36 +29,64 @@ export default async function Page({
         </label>
         <label>
           Категорія
-          <select name="category" defaultValue={query.category || ""}>
-            <option value="">Усі категорії</option>
+          <select
+            name="category"
+            defaultValue={query.category || ""}
+            data-testid="courses-category"
+          >
+            <option value="" data-testid="courses-category-option-all">
+              Усі категорії
+            </option>
             {categories().map((c) => (
-              <option key={c.category}>{c.category}</option>
+              <option
+                key={c.category}
+                data-testid={"courses-category-option-" + c.category}
+              >
+                {c.category}
+              </option>
             ))}
           </select>
         </label>
-        <button>Знайти</button>
-        <Link href="/courses">Скинути</Link>
+        <button data-testid="courses-search-submit">Знайти</button>
+        <Link href="/courses" data-testid="courses-reset">
+          Скинути
+        </Link>
       </form>
       {courses.length ? (
-        <div className="grid">
+        <div className="grid" data-testid="courses-grid">
           {courses.map((c) => (
-            <article key={c.id} className="card">
+            <article key={c.id} className="card" data-testid="courses-card">
               <div>
-                <span className="badge">{c.category || "Навчання"}</span>
+                <span className="badge" data-testid="courses-card-category">
+                  {c.category || "Навчання"}
+                </span>
               </div>
               <h2>
-                <Link href={"/courses/" + c.id}>{c.title}</Link>
+                <Link
+                  href={"/courses/" + c.id}
+                  data-testid="courses-card-title"
+                >
+                  {c.title}
+                </Link>
               </h2>
-              <p className="muted">{c.description.slice(0, 160)}</p>
+              <p className="muted" data-testid="courses-card-description">
+                {c.description.slice(0, 160)}
+              </p>
               <div className="card-bottom">
-                <span className="mono">Розділів: {c.chapter_count}</span>
-                <Link href={"/courses/" + c.id}>Відкрити →</Link>
+                <span className="mono" data-testid="courses-card-chapters">
+                  Розділів: {c.chapter_count}
+                </span>
+                <Link href={"/courses/" + c.id} data-testid="courses-card-open">
+                  Відкрити →
+                </Link>
               </div>
             </article>
           ))}
         </div>
       ) : (
-        <p className="empty">Курсів не знайдено. Спробуйте інший запит.</p>
+        <p className="empty" data-testid="courses-empty">
+          Курсів не знайдено. Спробуйте інший запит.
+        </p>
       )}
     </>
   );
