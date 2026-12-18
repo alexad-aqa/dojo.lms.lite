@@ -5,7 +5,7 @@ import { spawn, spawnSync } from "node:child_process";
 const directory = mkdtempSync(join(tmpdir(), "dojo-lite-e2e-"));
 const env = {
   ...process.env,
-  DATABASE_PATH: join(directory, "test.sqlite"),
+  DATABASE_PATH: process.env.DATABASE_PATH || join(directory, "test.sqlite"),
   APP_URL: "http://127.0.0.1:3106",
   SEED_ADMIN_EMAIL: "admin@dojo.test",
   SEED_ADMIN_PASSWORD: "Admin-demo-2026!",
